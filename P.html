@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Click Signal</title>
+    <style>
+        body {
+            background-color: #121212;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: sans-serif;
+            color: #fff;
+        }
+        .container {
+            text-align: center;
+        }
+        .button-group {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .clickButton {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background-color: #333;
+            border: none;
+            cursor: pointer;
+            outline: none;
+            font-size: 24px;
+            color: #fff;
+        }
+        #counter {
+            display: none; /* مخفي افتراضيًا */
+            font-size: 24px;
+            margin-top: 20px;
+        }
+        #resetButton {
+            background-color: #444;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            margin-top: 20px;
+            cursor: pointer;
+            display: block;
+        }
+        #silentMode {
+            background-color: #444;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="button-group">
+            <button class="clickButton" data-word="one">1</button>
+            <button class="clickButton" data-word="two">2</button>
+            <button class="clickButton" data-word="three">3</button>
+        </div>
+        <div id="counter">0</div>
+        <button id="resetButton">إعادة تعيين</button>
+        <button id="silentMode">وضع صامت: OFF</button>
+    </div>
+
+    <script>
+        let count = 0;
+        let silent = false;
+
+        const buttons = document.querySelectorAll('.clickButton');
+        const counter = document.getElementById('counter');
+        const resetButton = document.getElementById('resetButton');
+        const silentMode = document.getElementById('silentMode');
+
+        // وظيفة لنطق كلمة بالصوت باستخدام Web Speech API
+        function speakWord(word) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(word);
+                utterance.volume = 0.5; // مستوى صوت منخفض
+                utterance.lang = 'en-US'; // اللغة الإنجليزية
+                speechSynthesis.speak(utterance);
+            } else {
+                console.log('Web Speech API غير مدعوم في هذا المتصفح.');
+            }
+        }
+
+        // حدث الضغط على الأزرار
+        buttons.forEach(button => {
+            button.addEventListener('click', () => {
+                const word = button.dataset.word;
+                if (!silent) {
+                    speakWord(word); // نطق الكلمة مثل "one", "two", "three"
+                } else {
+                    navigator.vibrate(200); // اهتزاز أطول قليلاً في الوضع الصامت
+                }
+                count += parseInt(button.textContent); // إضافة الرقم إلى العداد
+                counter.textContent = count;
+            });
+        });
+
+        // زر إعادة التعيين
+        resetButton.addEventListener('click', () => {
+            count = 0;
+            counter.textContent = count;
+        });
+
+        // تبديل الوضع الصامت
+        silentMode.addEventListener('click', () => {
+            silent = !silent;
+            silentMode.textContent = silent ? 'وضع صامت: ON' : 'وضع صامت: OFF';
+        });
+
+        // لإظهار العداد إذا أردت، قم بتغيير display إلى block
+        // counter.style.display = 'block';
+    </script>
+</body>
+</html>
